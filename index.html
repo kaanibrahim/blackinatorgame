@@ -1,33 +1,44 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Blackinator</title>
-    <!-- Adding a version query to the CSS file as browsers apparently cache CSS aggresively-->
-    <link rel="stylesheet" href="style.css?v=4"/>
-    <!-- javascript file-->
-    <script src="functions.js"></script>
+    <meta name="description" content="Turn every square black. How many boards can you clear in 30 seconds?" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5'%3E%3Cpath fill='%23d92b2b' d='M0 0h5v5H0z'/%3E%3Cpath fill='%23fff' d='M1 1h3v3H1z'/%3E%3Cpath d='M2 1h1v1H2zM1 2h1v1H1zM3 2h1v1H3zM2 3h1v1H2z'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap" />
+    <!-- Adding a version query to the CSS and JavaScript files as browsers apparently cache them aggressively-->
+    <link rel="stylesheet" href="style.css?v=5" />
+    <script src="functions.js?v=5" defer></script>
     <!-- Google Adsense-->
     <meta name="google-adsense-account" content="ca-pub-8761761700848985">
 </head>
-<body onload="run()">
+<body>
     <header>
         <h1>Blackinator</h1>
+        <p id="rule"></p>
     </header>
     <main>
-        <div id="grid">
-            <div id="1" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="2" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="3" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="4" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="5" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="6" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="7" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="8" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="9" class="grid-item" onclick="changeColour(this)"></div>
+        <div id="stats">
+            <p>Score <strong id="score">0</strong></p>
+            <p class="timed-only">Time <strong id="time">30</strong></p>
+            <p class="timed-only">Best <strong id="best">0</strong></p>
         </div>
-        <div id="score">0</div>
+        <!-- The frame is the clock: its red drains away as time runs out -->
+        <div id="frame">
+            <div id="grid"></div>
+            <div id="result" hidden>
+                <p id="result-text" role="status"></p>
+                <button id="again" type="button">Play again</button>
+            </div>
+        </div>
+        <div id="modes" role="group" aria-label="Game mode">
+            <button type="button" data-mode="timed">30 seconds</button>
+            <button type="button" data-mode="endless">Endless</button>
+        </div>
     </main>
-    <footer></footer>
+    <footer><a href="https://kaanibrahim.com/">More from Kaan Ibrahim</a></footer>
 </body>
 </html>
