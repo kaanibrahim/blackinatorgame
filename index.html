@@ -1,33 +1,42 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Blackinator</title>
-    <!-- Adding a version query to the CSS file as browsers apparently cache CSS aggresively-->
-    <link rel="stylesheet" href="style.css?v=4"/>
-    <!-- javascript file-->
-    <script src="functions.js"></script>
+    <meta name="description" content="Turn every square black to find the hidden picture." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath fill='%23fff' d='M0 0h3v3H0z'/%3E%3Cpath d='M1 0h1v1H1zM0 1h1v1H0zM2 1h1v1H2zM1 2h1v1H1z'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap" />
+    <!-- Change the version number when you edit a file, as browsers keep old copies -->
+    <link rel="stylesheet" href="style.css?v=5" />
     <!-- Google Adsense-->
     <meta name="google-adsense-account" content="ca-pub-8761761700848985">
 </head>
-<body onload="run()">
+<body>
     <header>
         <h1>Blackinator</h1>
+        <p id="message" role="status"></p>
     </header>
     <main>
-        <div id="grid">
-            <div id="1" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="2" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="3" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="4" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="5" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="6" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="7" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="8" class="grid-item" onclick="changeColour(this)"></div>
-            <div id="9" class="grid-item" onclick="changeColour(this)"></div>
-        </div>
-        <div id="score">0</div>
+        <div id="grid" role="group" aria-label="Board"></div>
+        <button id="next" type="button">Next board</button>
+        <h2 id="found"></h2>
+        <div id="gallery"></div>
     </main>
-    <footer></footer>
+    <footer>
+        <p>Copyright © <span id="currentYear"></span> <a href="https://kaanibrahim.com/">Kaan Ibrahim</a></p>
+        <button id="reset" type="button">Start again</button>
+    </footer>
+    <dialog id="resetDialog" aria-labelledby="resetTitle">
+        <h2 id="resetTitle">Start again?</h2>
+        <p>This takes you back to board 1 and hides all your pictures.</p>
+        <form method="dialog">
+            <button value="cancel">Keep playing</button>
+            <button value="reset" class="danger">Start again</button>
+        </form>
+    </dialog>
+    <script src="functions.js?v=5"></script>
 </body>
 </html>
