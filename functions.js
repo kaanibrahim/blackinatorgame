@@ -18,7 +18,25 @@ const PICTURES = [
     { name: "a rocket", art: ["...rr...", "...ww...", "..wwww..", "..wbbw..", "..wwww..", ".rwwwwr.", ".r.oo.r.", "...yy..."] },
     { name: "a tree", art: ["...yy...", "...gg...", "..gggg..", "..grgg..", ".gggggg.", ".gyggbg.", "gggggggg", "...nn..."] },
     { name: "a chess pawn", art: ["........", "...ww...", "..wwww..", "..wwww..", "...ww...", "...ww...", "..wwww..", ".wwwwww."] },
-    { name: "a rainbow", art: ["........", ".rrrrrr.", "rroooorr", "rooyyoor", "royggyor", "roy..yor", "roy..yor", "www..www"] }
+    { name: "a rainbow", art: ["........", ".rrrrrr.", "rroooorr", "rooyyoor", "royggyor", "roy..yor", "roy..yor", "www..www"] },
+    { name: "a star", art: ["...yy...", "...yy...", "yyyyyyyy", ".yyyyyy.", "..yyyy..", ".yyyyyy.", ".yy..yy.", "yy....yy"] },
+    { name: "a mushroom", art: ["..rrrr..", ".rwrrrr.", "rrrrrwwr", "rwwrrwwr", "rwwrrrrr", "..wwww..", "..wwww..", "..wwww.."] },
+    { name: "a penguin", art: ["..bbbb..", ".bwbbwb.", ".bboobb.", "bbwwwwbb", "bbwwwwbb", "bbwwwwbb", ".bwwwwb.", "..o..o.."] },
+    { name: "an ice cream", art: ["..pppp..", ".pppppp.", ".pwpppp.", "pppppppp", ".oooooo.", "..onno..", "..oooo..", "...oo..."] },
+    { name: "a sailing boat", art: ["...nw...", "...nww..", "...nwww.", "...nwwww", "...n....", "rrrrrrrr", ".rrrrrr.", "bbbbbbbb"] },
+    { name: "a butterfly", art: ["v.n..n.v", "vv.nn.vv", "vpvnnvpv", "vvvnnvvv", ".vvnnvv.", "vpvnnvpv", "vvvnnvvv", ".v....v."] },
+    { name: "an apple", art: ["....n.g.", "...ngg..", ".rrnrrr.", "rwrrrrrr", "rrrrrrrr", "rrrrrrrr", ".rrrrrr.", "..rrrr.."] },
+    { name: "a ghost", art: ["..wwww..", ".wwwwww.", "ww.ww.ww", "ww.ww.ww", "wwwwwwww", "wwwwwwww", "wwwwwwww", "w.w..w.w"] },
+    { name: "a car", art: ["........", "..bbbb..", ".bllbll.", "bbbbbbbb", "ybbbbbbr", "bbbbbbbb", ".ss..ss.", ".ss..ss."] },
+    { name: "a frog", art: [".gg..gg.", "gw.gg.wg", "gggggggg", "gggggggg", "grrrrrrg", "gggggggg", ".gggggg.", "gg....gg"] },
+    { name: "a crown", art: ["........", "y..yy..y", "yy.yy.yy", "yyyyyyyy", "yyryybyy", "yyyyyyyy", "yyyyyyyy", "........"] },
+    { name: "a duck", art: ["..yyy...", ".yy.yy..", "ooyyyy..", "..yyy..y", ".yyyyyyy", ".yyyyyyy", "..yyyyy.", "bbbbbbbb"] },
+    { name: "an umbrella", art: ["...ss...", "..ryyr..", ".rryyrr.", "rrryyrrr", "....s...", "....s...", ".s..s...", "..ss...."] },
+    { name: "a strawberry", art: ["..g..g..", ".gggggg.", "rrggggrr", "rrrrrrrr", "ryrryrrr", "rrrrrryr", ".ryrrrr.", "..rrrr.."] },
+    { name: "a robot", art: ["...rr...", ".ssssss.", ".slssls.", ".ssssss.", ".srrrrs.", "..ssss..", "bbbbbbbb", "b.bbbb.b"] },
+    { name: "a cactus", art: ["...gg...", "...gg..g", "g..gg..g", "g..ggggg", "gggggg..", "...gg...", ".oooooo.", "..oooo.."] },
+    { name: "a moon", art: ["..yyyy..", ".yyy....", "yyy.....", "yyy.....", "yyy.....", "yyy....y", ".yyyyyy.", "..yyyy.."] },
+    { name: "a present", art: [".yy..yy.", "..yyyy..", "vvvyyvvv", "vvvyyvvv", "yyyyyyyy", "vvvyyvvv", "vvvyyvvv", "vvvyyvvv"] }
 ];
 
 // ---------- The game ----------
@@ -28,6 +46,7 @@ const $ = (id) => document.getElementById(id);
 
 let mode = "classic";   // "classic" is always 3 x 3, "pictures" has growing boards
 const cleared = { pictures: 0, classic: 0 }; // how many boards have been finished in each mode
+let order = PICTURES.map((p, i) => i); // the order the pictures come in, by their place in the list
 let gridSize = 3;
 let complete = false;
 let completeTime = 0;
@@ -43,7 +62,10 @@ function sizeOfBoard(board) {
     return 7;
 }
 
+const allFound = () => mode === "pictures" && cleared.pictures >= PICTURES.length;
+
 function generateGrid() {
+    if (allFound()) { showEnd(); return; }
     const board = cleared[mode] + 1;
     const canNeedTwo = mode === "pictures" && board >= 4;
     clearTimeout(timer);
@@ -52,6 +74,7 @@ function generateGrid() {
     gridSize = sizeOfBoard(board);
     document.body.classList.remove("complete");
     $("next").classList.add("hidden");
+    $("next").textContent = "Next board";
 
     const grid = $("grid");
     grid.style.setProperty("--size", gridSize);
@@ -98,8 +121,7 @@ function changeColour(square) {
 }
 
 function finishBoard() {
-    const picture = PICTURES[cleared.pictures % PICTURES.length];
-    const isNew = cleared.pictures < PICTURES.length;
+    const picture = PICTURES[order[cleared.pictures]];
     const hadFocus = $("grid").contains(document.activeElement);
     complete = true;
     cleared[mode]++;
@@ -120,7 +142,8 @@ function finishBoard() {
             return;
         }
         $("grid").innerHTML = drawPicture(picture, true);
-        $("message").textContent = isNew ? `You found ${picture.name}!` : `It's ${picture.name} again!`;
+        $("message").textContent = `You found ${picture.name}!`;
+        $("next").textContent = allFound() ? "Start again" : "Next board";
         $("next").classList.remove("hidden");
         if (hadFocus) $("next").focus({ preventScroll: true });
         showGallery();
@@ -129,7 +152,19 @@ function finishBoard() {
 
 function nextBoard() {
     if (!document.body.classList.contains("complete")) return;
-    generateGrid();
+    if (allFound()) askToReset();
+    else generateGrid();
+}
+
+// With every picture found there are no boards left, so stay on the last picture.
+function showEnd() {
+    clearTimeout(timer);
+    complete = true;
+    document.body.classList.add("complete");
+    $("grid").innerHTML = drawPicture(PICTURES[order[PICTURES.length - 1]], false);
+    $("message").textContent = "That's all of them!";
+    $("next").textContent = "Start again";
+    $("next").classList.remove("hidden");
 }
 
 // ---------- Pictures and gallery ----------
@@ -151,8 +186,8 @@ function showGallery() {
     }
     const found = Math.min(cleared.pictures, PICTURES.length);
     $("found").textContent = found === PICTURES.length
-        ? `You found every picture! Boards cleared: ${cleared.pictures}` : `Pictures found: ${found} of ${PICTURES.length}`;
-    $("gallery").innerHTML = PICTURES.map((p, i) => i < found ? drawPicture(p, false) : "<span></span>").join("");
+        ? `You found all ${found} pictures!` : `Pictures found: ${found} of ${PICTURES.length}`;
+    $("gallery").innerHTML = order.map((p, i) => i < found ? drawPicture(PICTURES[p], false) : "<span></span>").join("");
 }
 
 // ---------- Modes ----------
@@ -210,7 +245,7 @@ for (const name of ["pointerup", "pointercancel"]) {
 
 $("grid").addEventListener("click", (event) => {
     // Tapping the picture also moves on, but not by accident straight after finishing.
-    if (complete) { if (Date.now() - completeTime > 900) nextBoard(); return; }
+    if (complete) { if (!allFound() && Date.now() - completeTime > 900) nextBoard(); return; }
     // Keyboard clicks have no pointer, so they are counted here.
     const square = event.target.closest(".square");
     if (square && event.detail === 0) changeColour(square);
@@ -225,13 +260,16 @@ $("grid").addEventListener("keydown", (event) => {
     $("grid").children[number + move]?.focus();
 });
 
-$("next").addEventListener("click", () => { nextBoard(); $("grid").firstElementChild.focus({ preventScroll: true }); });
+$("next").addEventListener("click", () => {
+    nextBoard();
+    if (!complete) $("grid").firstElementChild.focus({ preventScroll: true });
+});
 
 // ---------- Saving ----------
 
 function save() {
     // Saving can fail in private browsing. The game still works without it.
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ cleared: cleared.pictures, classic: cleared.classic, lastMode: mode })); } catch (error) {}
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ cleared: cleared.pictures, classic: cleared.classic, lastMode: mode, order })); } catch (error) {}
 }
 
 function load() {
@@ -241,12 +279,30 @@ function load() {
         if (Number.isInteger(saved.cleared) && saved.cleared > 0) cleared.pictures = saved.cleared;
         if (Number.isInteger(saved.classic) && saved.classic > 0) cleared.classic = saved.classic;
         if (saved.lastMode === "pictures") mode = "pictures";
+        if (Array.isArray(saved.order)) {
+            // Pictures added to the list since the last visit go at the end.
+            const known = [...new Set(saved.order)].filter((i) => i in PICTURES);
+            order = [...known, ...order.filter((i) => !known.includes(i))];
+        } else {
+            // Older saves had 12 pictures that came round again, so bring in the newer ones next.
+            cleared.pictures = Math.min(cleared.pictures, 12);
+            order = [...order.slice(0, cleared.pictures), ...order.slice(12), ...order.slice(cleared.pictures, 12)];
+        }
     } catch (error) {}
 }
 
-$("reset").addEventListener("click", () => { $("resetDialog").returnValue = ""; $("resetDialog").showModal(); });
+function askToReset() {
+    $("resetDialog").returnValue = "";
+    $("resetDialog").showModal();
+}
+
+$("reset").addEventListener("click", askToReset);
 $("resetDialog").addEventListener("close", () => {
     if ($("resetDialog").returnValue !== "reset") return;
+    if (mode === "pictures") {
+        // Pictures already seen go to the back, so a new game carries on with different ones.
+        order = [...order.slice(cleared.pictures), ...order.slice(0, cleared.pictures)];
+    }
     cleared[mode] = 0;
     save();
     generateGrid();
