@@ -133,7 +133,7 @@ function finishBoard() {
         document.body.classList.add("complete");
         if (mode === "classic") {
             // Classic has no picture, so go straight on to the next board.
-            $("message").textContent = "All black!";
+            $("message").textContent = "";
             showGallery();
             timer = setTimeout(() => {
                 generateGrid();
