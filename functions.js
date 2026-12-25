@@ -26,7 +26,7 @@ const PICTURES = [
 const SAVE_KEY = "kaan-blackinator";
 const $ = (id) => document.getElementById(id);
 
-let mode = "pictures";  // "pictures" has growing boards, "classic" is always 3 x 3
+let mode = "classic";   // "classic" is always 3 x 3, "pictures" has growing boards
 const cleared = { pictures: 0, classic: 0 }; // how many boards have been finished in each mode
 let gridSize = 3;
 let complete = false;
@@ -231,7 +231,7 @@ $("next").addEventListener("click", () => { nextBoard(); $("grid").firstElementC
 
 function save() {
     // Saving can fail in private browsing. The game still works without it.
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ cleared: cleared.pictures, classic: cleared.classic, mode })); } catch (error) {}
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ cleared: cleared.pictures, classic: cleared.classic, lastMode: mode })); } catch (error) {}
 }
 
 function load() {
@@ -240,7 +240,7 @@ function load() {
         if (!saved) return;
         if (Number.isInteger(saved.cleared) && saved.cleared > 0) cleared.pictures = saved.cleared;
         if (Number.isInteger(saved.classic) && saved.classic > 0) cleared.classic = saved.classic;
-        if (saved.mode === "classic") mode = "classic";
+        if (saved.lastMode === "pictures") mode = "pictures";
     } catch (error) {}
 }
 
