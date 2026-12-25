@@ -4,41 +4,45 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Blackinator</title>
-    <meta name="description" content="Turn every square black. How many boards can you clear in 30 seconds?" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5'%3E%3Cpath fill='%23d92b2b' d='M0 0h5v5H0z'/%3E%3Cpath fill='%23fff' d='M1 1h3v3H1z'/%3E%3Cpath d='M2 1h1v1H2zM1 2h1v1H1zM3 2h1v1H3zM2 3h1v1H2z'/%3E%3C/svg%3E" />
+    <meta name="description" content="Turn every square black to find the hidden picture." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath fill='%23fff' d='M0 0h3v3H0z'/%3E%3Cpath d='M1 0h1v1H1zM0 1h1v1H0zM2 1h1v1H2zM1 2h1v1H1z'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap" />
-    <!-- Adding a version query to the CSS and JavaScript files as browsers apparently cache them aggressively-->
-    <link rel="stylesheet" href="style.css?v=5" />
-    <script src="functions.js?v=5" defer></script>
+    <!-- Change the version number when you edit a file, as browsers keep old copies -->
+    <link rel="stylesheet" href="style.css?v=7" />
     <!-- Google Adsense-->
     <meta name="google-adsense-account" content="ca-pub-8761761700848985">
 </head>
 <body>
     <header>
         <h1>Blackinator</h1>
-        <p id="rule"></p>
+        <button id="reset" type="button" aria-label="Start again" title="Start again">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6M20.5 15a9 9 0 1 1-2.1-9.4L23 10" /></svg>
+        </button>
+        <div id="modes" role="group" aria-label="Game mode">
+            <button type="button" data-mode="classic">Classic</button>
+            <button type="button" data-mode="pictures">Pictures</button>
+        </div>
+        <p id="message" role="status"></p>
     </header>
     <main>
-        <div id="stats">
-            <p>Score <strong id="score">0</strong></p>
-            <p class="timed-only">Time <strong id="time">30</strong></p>
-            <p class="timed-only">Best <strong id="best">0</strong></p>
-        </div>
-        <!-- The frame is the clock: its red drains away as time runs out -->
-        <div id="frame">
-            <div id="grid"></div>
-            <div id="result" hidden>
-                <p id="result-text" role="status"></p>
-                <button id="again" type="button">Play again</button>
-            </div>
-        </div>
-        <div id="modes" role="group" aria-label="Game mode">
-            <button type="button" data-mode="timed">30 seconds</button>
-            <button type="button" data-mode="endless">Endless</button>
-        </div>
+        <div id="grid" role="group" aria-label="Board"></div>
+        <button id="next" type="button">Next board</button>
+        <h2 id="found"></h2>
+        <div id="gallery"></div>
     </main>
-    <footer><a href="https://kaanibrahim.com/">More from Kaan Ibrahim</a></footer>
+    <footer>
+        <p>Copyright © <span id="currentYear"></span> <a href="https://kaanibrahim.com/">Kaan Ibrahim</a></p>
+    </footer>
+    <dialog id="resetDialog" aria-labelledby="resetTitle">
+        <h2 id="resetTitle">Start again?</h2>
+        <p id="resetText"></p>
+        <form method="dialog">
+            <button value="cancel">Keep playing</button>
+            <button value="reset" class="danger">Start again</button>
+        </form>
+    </dialog>
+    <script src="functions.js?v=10"></script>
 </body>
 </html>
