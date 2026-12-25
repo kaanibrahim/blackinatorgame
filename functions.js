@@ -101,7 +101,7 @@ function generateGrid() {
     }
 
     $("message").textContent = canNeedTwo && board === 4 ? "Squares with grey need two goes"
-        : board === 1 ? "Tap or swipe to turn every square black" : `Board ${board}`;
+        : board === 1 ? "Tap or swipe to turn every square black" : mode === "classic" ? "" : `Board ${board}`;
 }
 
 function drawSquare(square) {
