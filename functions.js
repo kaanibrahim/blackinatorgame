@@ -26,13 +26,16 @@ const PICTURES = [
 const SAVE_KEY = "kaan-blackinator";
 const $ = (id) => document.getElementById(id);
 
-let cleared = 0;        // how many boards have been finished
+let mode = "pictures";  // "pictures" has growing boards, "classic" is always 3 x 3
+const cleared = { pictures: 0, classic: 0 }; // how many boards have been finished in each mode
 let gridSize = 3;
 let complete = false;
 let completeTime = 0;
+let timer = 0;          // for what happens after a board is finished
 
-// Boards get bigger as you go, up to 7 x 7.
+// Boards get bigger as you go, up to 7 x 7. Classic boards stay the same size.
 function sizeOfBoard(board) {
+    if (mode === "classic") return 3;
     if (board <= 2) return 3;
     if (board <= 5) return 4;
     if (board <= 8) return 5;
@@ -41,7 +44,10 @@ function sizeOfBoard(board) {
 }
 
 function generateGrid() {
-    const board = cleared + 1;
+    const board = cleared[mode] + 1;
+    const canNeedTwo = mode === "pictures" && board >= 4;
+    clearTimeout(timer);
+    fingers.clear(); // a swipe on the old board shouldn't carry on to this one
     complete = false;
     gridSize = sizeOfBoard(board);
     document.body.classList.remove("complete");
@@ -64,14 +70,14 @@ function generateGrid() {
         const square = document.createElement("button");
         square.type = "button";
         square.className = "square";
-        // "taps" is how many goes the square needs. From board 4, some white squares need two.
+        // "taps" is how many goes the square needs. From board 4 in pictures mode, some white squares need two.
         const isWhite = order[i] < whites;
-        square.dataset.taps = !isWhite ? 0 : board >= 4 && Math.random() < 0.25 ? 2 : 1;
+        square.dataset.taps = !isWhite ? 0 : canNeedTwo && Math.random() < 0.25 ? 2 : 1;
         grid.append(square);
         drawSquare(square);
     }
 
-    $("message").textContent = board === 4 ? "Squares with grey need two goes"
+    $("message").textContent = canNeedTwo && board === 4 ? "Squares with grey need two goes"
         : board === 1 ? "Tap or swipe to turn every square black" : `Board ${board}`;
 }
 
@@ -92,18 +98,27 @@ function changeColour(square) {
 }
 
 function finishBoard() {
-    const picture = PICTURES[cleared % PICTURES.length];
-    const isNew = cleared < PICTURES.length;
+    const picture = PICTURES[cleared.pictures % PICTURES.length];
+    const isNew = cleared.pictures < PICTURES.length;
     const hadFocus = $("grid").contains(document.activeElement);
     complete = true;
-    cleared++;
+    cleared[mode]++;
     save();
 
     // Leave the last square black for a moment before showing the picture.
-    setTimeout(() => {
-        if (!complete) return;
+    timer = setTimeout(() => {
         completeTime = Date.now();
         document.body.classList.add("complete");
+        if (mode === "classic") {
+            // Classic has no picture, so go straight on to the next board.
+            $("message").textContent = "All black!";
+            showGallery();
+            timer = setTimeout(() => {
+                generateGrid();
+                if (hadFocus) $("grid").firstElementChild.focus({ preventScroll: true });
+            }, 700);
+            return;
+        }
         $("grid").innerHTML = drawPicture(picture, true);
         $("message").textContent = isNew ? `You found ${picture.name}!` : `It's ${picture.name} again!`;
         $("next").classList.remove("hidden");
@@ -130,11 +145,35 @@ function drawPicture(picture, animated) {
 }
 
 function showGallery() {
-    const found = Math.min(cleared, PICTURES.length);
+    if (mode === "classic") {
+        $("found").textContent = `Boards cleared: ${cleared.classic}`;
+        return;
+    }
+    const found = Math.min(cleared.pictures, PICTURES.length);
     $("found").textContent = found === PICTURES.length
-        ? `You found every picture! Boards cleared: ${cleared}` : `Pictures found: ${found} of ${PICTURES.length}`;
+        ? `You found every picture! Boards cleared: ${cleared.pictures}` : `Pictures found: ${found} of ${PICTURES.length}`;
     $("gallery").innerHTML = PICTURES.map((p, i) => i < found ? drawPicture(p, false) : "<span></span>").join("");
 }
+
+// ---------- Modes ----------
+
+function showMode() {
+    document.body.classList.toggle("classic", mode === "classic");
+    for (const button of $("modes").children) button.setAttribute("aria-pressed", button.dataset.mode === mode);
+    $("resetText").textContent = mode === "classic"
+        ? "This sets your classic boards cleared back to 0. Your pictures are safe."
+        : "This takes you back to board 1 and hides all your pictures.";
+    generateGrid();
+    showGallery();
+}
+
+$("modes").addEventListener("click", (event) => {
+    const chosen = event.target.closest("button")?.dataset.mode;
+    if (!chosen || chosen === mode) return;
+    mode = chosen;
+    save();
+    showMode();
+});
 
 // ---------- Tapping, swiping and keyboard ----------
 
@@ -192,20 +231,23 @@ $("next").addEventListener("click", () => { nextBoard(); $("grid").firstElementC
 
 function save() {
     // Saving can fail in private browsing. The game still works without it.
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ cleared })); } catch (error) {}
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ cleared: cleared.pictures, classic: cleared.classic, mode })); } catch (error) {}
 }
 
 function load() {
     try {
         const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-        if (saved && Number.isInteger(saved.cleared) && saved.cleared > 0) cleared = saved.cleared;
+        if (!saved) return;
+        if (Number.isInteger(saved.cleared) && saved.cleared > 0) cleared.pictures = saved.cleared;
+        if (Number.isInteger(saved.classic) && saved.classic > 0) cleared.classic = saved.classic;
+        if (saved.mode === "classic") mode = "classic";
     } catch (error) {}
 }
 
 $("reset").addEventListener("click", () => { $("resetDialog").returnValue = ""; $("resetDialog").showModal(); });
 $("resetDialog").addEventListener("close", () => {
     if ($("resetDialog").returnValue !== "reset") return;
-    cleared = 0;
+    cleared[mode] = 0;
     save();
     generateGrid();
     showGallery();
@@ -215,5 +257,4 @@ $("resetDialog").addEventListener("close", () => {
 
 $("currentYear").textContent = new Date().getFullYear();
 load();
-generateGrid();
-showGallery();
+showMode();

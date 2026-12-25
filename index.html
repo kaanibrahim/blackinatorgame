@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap" />
     <!-- Change the version number when you edit a file, as browsers keep old copies -->
-    <link rel="stylesheet" href="style.css?v=6" />
+    <link rel="stylesheet" href="style.css?v=7" />
     <!-- Google Adsense-->
     <meta name="google-adsense-account" content="ca-pub-8761761700848985">
 </head>
@@ -20,6 +20,10 @@
         <button id="reset" type="button" aria-label="Start again" title="Start again">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6M20.5 15a9 9 0 1 1-2.1-9.4L23 10" /></svg>
         </button>
+        <div id="modes" role="group" aria-label="Game mode">
+            <button type="button" data-mode="pictures">Pictures</button>
+            <button type="button" data-mode="classic">Classic</button>
+        </div>
         <p id="message" role="status"></p>
     </header>
     <main>
@@ -33,12 +37,12 @@
     </footer>
     <dialog id="resetDialog" aria-labelledby="resetTitle">
         <h2 id="resetTitle">Start again?</h2>
-        <p>This takes you back to board 1 and hides all your pictures.</p>
+        <p id="resetText"></p>
         <form method="dialog">
             <button value="cancel">Keep playing</button>
             <button value="reset" class="danger">Start again</button>
         </form>
     </dialog>
-    <script src="functions.js?v=5"></script>
+    <script src="functions.js?v=6"></script>
 </body>
 </html>

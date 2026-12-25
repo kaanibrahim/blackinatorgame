@@ -21,6 +21,9 @@ header { position: relative; width: 100%; max-width: 560px; margin: 0 auto; padd
 h1 { font-size: 34px; line-height: 1.1; font-weight: 800; }
 #reset { position: absolute; top: 12px; right: 16px; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 12px; background: #fff; color: #111; }
 #reset svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#modes { display: inline-flex; margin-top: 10px; padding: 3px; border-radius: 12px; background: rgb(0 0 0 / .3); }
+#modes button { min-height: 40px; padding: 0 18px; border: 0; border-radius: 9px; background: none; font-weight: 600; }
+#modes button[aria-pressed="true"] { background: #fff; color: #111; }
 #message { min-height: 28px; margin-top: 4px; font-size: 19px; font-weight: 600; }
 
 main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 0 16px 24px; }
@@ -52,6 +55,7 @@ main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 0 16px 2
 
 #next { margin-top: 14px; padding: 12px 28px; border: 0; border-radius: 12px; background: #fff; color: #111; font-size: 20px; font-weight: 800; }
 #next.hidden { visibility: hidden; }
+.classic #next, .classic #gallery { display: none; }
 
 /* Pictures found so far */
 #found { margin: 18px 0 10px; font-size: 19px; font-weight: 600; }
